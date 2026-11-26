@@ -11,7 +11,7 @@ whatever is unusual enough to forget in six months.
 | C++ | [cpp.md](cpp.md) | Working |
 | Zig | [zig.md](zig.md) | Working |
 | Rust | [rust.md](rust.md) | Working |
-| Bend 2 | [bend.md](bend.md) | Working: formatting and compiler errors only |
+| Bend 2 | [bend.md](bend.md) | Working: formatting, compiler errors, highlighting |
 | OCaml | [ocaml.md](ocaml.md) | Working |
 | Lua | [lua.md](lua.md) | Working |
 | TypeScript / JavaScript | [typescript.md](typescript.md) | Working |

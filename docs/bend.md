@@ -1,6 +1,6 @@
 # Bend 2
 
-Status: working, with formatting and compiler errors only. Bend 2.0.40,
+Status: working: formatting, compiler errors and pattern-based highlighting. Bend 2.0.40,
 installed by the official script into `~/.bend` (`~/.bend/bin` is on PATH in
 `~/.config/fish/config.fish`).
 
@@ -55,10 +55,25 @@ bend PROOF.bend           # proof gate
 bend update               # install the latest release
 ```
 
+## Syntax highlighting
+
+No treesitter grammar exists for Bend 2, and Python's parser is no stand-in:
+it fails on most Bend lines. Highlighting comes from `syntax/bend.vim` in this
+config, plain Vim pattern rules built from the syntax reference in
+`bend guide`. It covers keywords, comments (with `TODO`, `LAW` and `PROOF`
+picked out), strings, characters, numbers including `3n` Nats, capitalized type
+and constructor names, `&0`/`&1`/`&2` quantities, function names at `def`,
+`law` and call sites, the `+`/`-`/`~` parameter modifiers, `%` rewrites,
+`{==}`, `?holes`, `@unsafe`, the GPU `!` and the operators.
+
+Pattern rules do not understand structure, so they are less precise than a real
+grammar, but they never break on code they do not recognize. Treesitter
+motions (`]f`, `af` and so on) and treesitter folding do not work in `.bend`
+files.
+
 ## Not available
 
-No debugger, REPL or profiler exists for Bend. No treesitter grammar exists,
-so there is no syntax highlighting.
+No debugger, REPL or profiler exists for Bend.
 
 ## Gotchas
 
