@@ -1,5 +1,13 @@
 local M = {}
 
+-- Build tags passed to both gopls and the test runner. lsp.lua reads this
+-- so the language server and `go test` can never disagree.
+M.build_tags = { "exclude_tests", "acceptance", "integration" }
+
+function M.tags_flag(tags)
+    return "-tags=" .. table.concat(tags or M.build_tags, ",")
+end
+
 -- State to track running jobs
 local test_jobs = {}
 
@@ -170,7 +178,7 @@ function M.run_tests_for_file()
     local dir = vim.fn.expand("%:p:h")
 
     -- Test the entire package directory instead of individual files
-    local test_cmd = {"go", "test", "-tags=exclude_tests", "-v", "."}
+    local test_cmd = {"go", "test", M.tags_flag(), "-v", "."}
 
     run(file, dir, test_cmd)
 end
@@ -191,7 +199,7 @@ function M.run_test_under_cursor()
     end
 
     local dir = vim.fn.expand("%:p:h")
-    local test_cmd = {"go", "test", "-tags=exclude_tests", "-v", "-run", "^" .. test_name .. "$", "."}
+    local test_cmd = {"go", "test", M.tags_flag(), "-v", "-run", "^" .. test_name .. "$", "."}
 
     run(file, dir, test_cmd)
 end

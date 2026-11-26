@@ -25,9 +25,9 @@ it alone unless you are prepared to debug it.
 
 Two consequences:
 
-- The path to the server is **hardcoded**:
-  `/home/thesimpledev/.local/share/nvim/mason/bin/lua-language-server`. If
-  Mason's layout changes or the username changes, this breaks.
+- The server is found with `vim.fn.exepath('lua-language-server')`, which
+  resolves to Mason's copy because Mason puts its bin directory on Neovim's
+  PATH. `lua/mason-setup.lua` therefore has to load before `lua/lsp.lua`.
 - Because `require('plugins')` fires `FileType` for the buffer Neovim opened
   with, and `lua/lsp.lua` loads afterwards, the autocmd would miss that very
   first buffer. So the file also checks `vim.bo.filetype` directly and calls

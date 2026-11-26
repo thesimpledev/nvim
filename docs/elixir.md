@@ -1,13 +1,26 @@
 # Elixir
 
-Status: **not usable**. The language server is installed, the language is not.
+Status: working. Elixir 1.20 (pacman `elixir`), Erlang/OTP 29, elixir-ls from
+Mason.
 
-`elixir-ls` is present at `~/.local/share/nvim/mason/bin/elixir-ls`, installed
-by Mason from the `ensure_installed` list. But `elixir`, `iex` and `mix` are
-all missing from the machine.
+elixir-ls is itself written in Elixir and runs on the BEAM. On its first start
+it builds itself with Mix, which takes a minute.
 
-elixir-ls is itself written in Elixir and runs on the BEAM, so with no Elixir
-runtime it cannot start.
+## Erlang packages
+
+Arch splits Erlang into many packages, and the `elixir` package only pulls in
+`erlang-core`. That is not enough: elixir-ls stops at startup with
+`The application "public_key" could not be found`, and Dialyzer needs
+`erlang-dialyzer`. Installed here:
+
+```
+sudo pacman -S --needed erlang-headless erlang-wx erlang-observer erlang-debugger
+```
+
+`erlang-headless` is everything except the GUI tools and the Java bridge. The
+other three add the GUI tools (`:observer.start()` and the graphical debugger)
+on top of `wxwidgets-gtk3`. The full `erlang` package is avoided because its
+`erlang-jinterface` part needs a Java runtime.
 
 ## What is configured
 
@@ -21,12 +34,8 @@ runtime it cannot start.
 | `enableTestLenses` | true | Inline "run test" lenses above test blocks |
 | `suggestSpecs` | true | Suggests `@spec` annotations from inferred types |
 
-Format on save covers `.ex`, `.exs` and `.heex`.
-
-## To make it work
-
-Install Elixir, which brings Erlang/OTP with it. On Arch that is the `elixir`
-package. Then elixir-ls should start on its own, since it is already installed.
+Format on save covers `.ex`, `.exs` and `.heex`, through the shared handler in
+`lua/format.lua`. It follows the project's `.formatter.exs`.
 
 Note that Erlang support was removed from this config on 2026-07-25. The
 `erlangls` block was configured but `erlang_ls` was never installed, and it

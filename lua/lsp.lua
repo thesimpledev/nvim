@@ -1,76 +1,44 @@
 local capabilities = require('cmp_nvim_lsp').default_capabilities()
+local gotest = require('gotest')
 
 -- Go Configuration
 vim.lsp.config('gopls', {
     capabilities = capabilities,
-    root_dir = vim.fs.root(0, {"go.mod", ".git"}),
+    root_markers = {"go.mod", ".git"},
     settings = {
         gopls = {
             gofumpt = true,
             staticcheck = true,
             analyses = { unusedparams = true },
             experimentalPostfixCompletions = true,
-            buildFlags = {"-tags=exclude_tests"},
+            buildFlags = { gotest.tags_flag() },
         },
     },
 })
 
 vim.lsp.enable('gopls')
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = "*.go",
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-        vim.lsp.buf.code_action({
-            filter = function(code_action)
-                return code_action.kind == "source.organizeImports"
-            end,
-            apply = true,
-        })
-    end,
-})
-
--- C# Configuration
-vim.lsp.config('omnisharp', {
+-- C# Configuration (Roslyn, the server VS Code's C# extension uses)
+vim.lsp.config('roslyn_ls', {
     capabilities = capabilities,
-    cmd = { 
-        "omnisharp", 
-        "--languageserver",
-        "--stdio"
-    },
-    root_dir = vim.fs.root(0, {"*.csproj", "*.sln", ".git"}),
     settings = {
-        FormattingOptions = {
-            EnableEditorConfigSupport = true,
-            OrganizeImports = true,
+        ['csharp|background_analysis'] = {
+            dotnet_analyzer_diagnostics_scope = 'openFiles',
+            dotnet_compiler_diagnostics_scope = 'openFiles',
         },
-        RoslynExtensionsOptions = {
-            EnableAnalyzersSupport = true,
-            EnableImportCompletion = true,
+        ['csharp|completion'] = {
+            dotnet_show_completion_items_from_unimported_namespaces = true,
         },
-    },
-    on_attach = function(client, bufnr)
-        client.server_capabilities.semanticTokensProvider = nil
-    end,
-    flags = {
-        debounce_text_changes = 150,
     },
 })
 
-vim.lsp.enable('omnisharp')
-
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = "*.cs",
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
-})
+vim.lsp.enable('roslyn_ls')
 
 -- Elixir Configuration
 vim.lsp.config('elixirls', {
     capabilities = capabilities,
     cmd = { "elixir-ls" },
-    root_dir = vim.fs.root(0, {"mix.exs", ".git"}),
+    root_markers = {"mix.exs", ".git"},
     settings = {
         elixirLS = {
             dialyzerEnabled = true,
@@ -83,13 +51,6 @@ vim.lsp.config('elixirls', {
 
 vim.lsp.enable('elixirls')
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = {"*.ex", "*.exs", "*.heex"},
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
-})
-
 -- JavaScript/TypeScript Configuration
 vim.lsp.config('ts_ls', {
     capabilities = capabilities,
@@ -98,17 +59,14 @@ vim.lsp.config('ts_ls', {
             inlayHints = { includeInlayParameterNameHints = 'all' },
             completions = { completeFunctionCalls = true },
         },
+        typescript = {
+            inlayHints = { includeInlayParameterNameHints = 'all' },
+            completions = { completeFunctionCalls = true },
+        },
     },
 })
 
 vim.lsp.enable('ts_ls')
-
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = {"*.js", "*.ts", "*.jsx", "*.tsx"},
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
-})
 
 -- Python Configuration
 vim.lsp.config('pylsp', {
@@ -127,13 +85,6 @@ vim.lsp.config('pylsp', {
 
 vim.lsp.enable('pylsp')
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = "*.py",
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
-})
-
 -- CSS Configuration
 vim.lsp.config('cssls', {
     capabilities = capabilities
@@ -151,21 +102,11 @@ vim.lsp.enable('html')
 -- Angular Configuration
 vim.lsp.config('angularls', {
     capabilities = capabilities,
-    cmd = {
-        "ngserver",
-        "--stdio",
-    },
-    root_dir = vim.fs.root(0, {"angular.json", "project.json"}),
+    root_markers = {"angular.json", "project.json"},
+    workspace_required = true,
 })
 
 vim.lsp.enable('angularls')
-
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = {"*.html", "*.css"},
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
-})
 
 -- C/C++ Configuration
 vim.lsp.config('clangd', {
@@ -183,25 +124,15 @@ vim.lsp.config('clangd', {
     init_options = {
         clangdFileStatus = true,
     },
-    -- Resolved per buffer, unlike the root_dir = vim.fs.root(0, ...) used
-    -- above, which is evaluated once against whatever buffer happens to be
-    -- current while this file is being read.
     root_markers = { ".clangd", "compile_commands.json", "CMakeLists.txt", ".git" },
 })
 
 vim.lsp.enable('clangd')
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = {"*.c", "*.h", "*.cpp", "*.hpp", "*.cc", "*.cxx", "*.hh", "*.hxx"},
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
-})
-
 -- Zig Configuration
 vim.lsp.config('zls', {
     capabilities = capabilities,
-    root_dir = vim.fs.root(0, {"build.zig", "build.zig.zon", ".git"}),
+    root_markers = {"build.zig", "build.zig.zon", ".git"},
     settings = {
         zls = {
             enable_autofix = true,
@@ -209,7 +140,7 @@ vim.lsp.config('zls', {
             enable_inlay_hints = true,
             warn_style = true,
             highlight_global_var_declarations = true,
-            enable_build_on_save = false,
+            enable_build_on_save = true,
             enable_semantic_tokens = true,
         },
     },
@@ -217,52 +148,59 @@ vim.lsp.config('zls', {
 
 vim.lsp.enable('zls')
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = "*.zig",
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
+-- Rust Configuration
+vim.lsp.config('rust_analyzer', {
+    capabilities = capabilities,
+    root_markers = {"Cargo.toml", ".git"},
+    settings = {
+        ['rust-analyzer'] = {
+            check = { command = "clippy" },
+        },
+    },
 })
 
+vim.lsp.enable('rust_analyzer')
+
 -- OCaml Configuration
--- vim.lsp.config('ocamllsp', {
---     capabilities = capabilities,
---     root_dir = vim.fs.root(0, {"dune-project", "dune-workspace", ".opam", ".git"}),
---     settings = {
---         codelens = { enable = true },
---     },
--- })
---
--- vim.lsp.enable('ocamllsp')
---
--- vim.api.nvim_create_autocmd("BufWritePre", {
---     pattern = {"*.ml", "*.mli"},
---     callback = function()
---         vim.lsp.buf.format({ async = false })
---     end,
--- })
+vim.lsp.config('ocamllsp', {
+    capabilities = capabilities,
+    root_markers = {"dune-project", "dune-workspace", ".opam", ".git"},
+    settings = {
+        codelens = { enable = true },
+    },
+})
+
+vim.lsp.enable('ocamllsp')
 
 -- GDScript Configuration (Godot 4)
+-- lspconfig's default cmd connects straight to the Godot editor on
+-- 127.0.0.1:6005, so no ncat is needed.
 vim.lsp.config('gdscript', {
     capabilities = capabilities,
-    cmd = { "ncat", "localhost", "6005" },
-    root_dir = vim.fs.root(0, {"project.godot", ".git"}),
+    root_markers = {"project.godot", ".git"},
 })
 
 vim.lsp.enable('gdscript')
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = "*.gd",
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
+-- Bend 2 Configuration
+-- The official server only formats. Errors come from lua/bend.lua, which runs
+-- the real bend compiler on save.
+vim.filetype.add({ extension = { bend = 'bend' } })
+
+vim.lsp.config('bend2_fmt_lsp', {
+    capabilities = capabilities,
+    cmd = { "bend2-fmt-lsp", "--stdio" },
+    filetypes = { "bend" },
+    root_markers = { ".git" },
 })
+
+vim.lsp.enable('bend2_fmt_lsp')
 
 -- Lua Configuration (LÖVE / Love2D + Neovim)
 local function start_lua_ls()
     vim.lsp.start({
         name = "lua_ls",
-        cmd = { "/home/thesimpledev/.local/share/nvim/mason/bin/lua-language-server" },
+        cmd = { vim.fn.exepath("lua-language-server") },
         root_dir = vim.fs.root(0, {".luarc.json", ".luarc.jsonc", ".git"}) or vim.fn.getcwd(),
         capabilities = capabilities,
         settings = {
@@ -297,13 +235,6 @@ if vim.bo.filetype == "lua" then
     start_lua_ls()
 end
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = "*.lua",
-    callback = function()
-        vim.lsp.buf.format({ async = false })
-    end,
-})
-
 -- Diagnostic Configuration
 vim.diagnostic.config({
     virtual_text = {
@@ -321,8 +252,6 @@ vim.diagnostic.config({
 })
 
 -- Auto-run Go tests on save
-local gotest = require('gotest')
-
 vim.api.nvim_create_autocmd("BufWritePost", {
     pattern = "*.go",
     callback = function()

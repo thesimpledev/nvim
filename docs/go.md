@@ -17,13 +17,25 @@ Settings worth knowing about:
 | `staticcheck = true` | staticcheck diagnostics appear inline as you type, not only in CI. |
 | `analyses.unusedparams` | Flags parameters nothing reads. |
 | `experimentalPostfixCompletions` | `xs.for<tab>` style completions. |
-| `buildFlags = {"-tags=exclude_tests"}` | See below. This one is easy to forget and confusing when it bites. |
+| `buildFlags = { gotest.tags_flag() }` | See below. This one is easy to forget and confusing when it bites. |
 
-### The `exclude_tests` build tag
+### Build tags
 
-Both gopls and the auto-test runner pass `-tags=exclude_tests`. Any file
-guarded by `//go:build exclude_tests` is invisible to the language server and
-to the test runner.
+Both gopls and the auto-test runner pass the same `-tags=` flag, built from
+`M.build_tags` in `lua/gotest.lua`:
+
+```
+-tags=exclude_tests,acceptance,integration
+```
+
+A file guarded by `//go:build acceptance` (or any other tag in the list) is
+visible to the language server and runs under the test runner. A file guarded
+by a tag that is not in the list, or by the negation of one that is (for
+example `//go:build !acceptance`), is invisible to both.
+
+To support a new conventional tag, add it to `M.build_tags` and restart gopls
+(`:LspRestart` or reopen Neovim). The list is shared, so gopls and `go test`
+cannot disagree.
 
 If a file seems to have no symbols, no completion, and no errors while looking
 perfectly fine, check its build tags first.
@@ -38,6 +50,8 @@ Two things happen on every `.go` write, in order:
 
 Both are synchronous, so the file on disk is always formatted.
 
+Both live in the shared format-on-save handler in `lua/format.lua`.
+
 ## Tests run automatically on every save
 
 This is the unusual part of this setup and it is worth understanding, because
@@ -46,7 +60,7 @@ it is aggressive.
 `lua/gotest.lua` runs on `BufWritePost` for every `.go` file. It runs:
 
 ```
-go test -tags=exclude_tests -v .
+go test -tags=exclude_tests,acceptance,integration -v .
 ```
 
 in the directory of the file you just saved, so the **whole package**, not just
@@ -121,5 +135,6 @@ Only the `go` parser is installed. `gomod`, `gowork` and `gosum` are not, so
 ## Gotchas
 
 - `gopls` is a Mason binary. Your shell cannot see it, Neovim can.
-- The `exclude_tests` tag silently hides files from the language server.
+- A build tag missing from `M.build_tags` silently hides files from the
+  language server.
 - Every save runs the package test suite. In a large package this is real work.

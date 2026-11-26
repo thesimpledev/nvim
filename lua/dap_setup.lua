@@ -50,55 +50,97 @@ dap.configurations.typescript = {
   { type = 'pwa-node', request = 'launch', name = 'Launch TS (built)', program = '${file}', cwd = '${workspaceFolder}', outFiles = { '${workspaceFolder}/dist/**/*.js' } },
 }
 
--- Zig Configuration (using LLDB)
-dap.adapters.lldb = {
-    type = 'executable',
-    command = 'lldb-vscode',  -- or 'lldb-dap' on newer LLDB versions
-    name = 'lldb'
+-- codelldb (from Mason) debugs Rust and Zig.
+dap.adapters.codelldb = {
+    type = 'server',
+    port = '${port}',
+    executable = {
+        command = vim.fn.stdpath('data') .. '/mason/bin/codelldb',
+        args = { '--port', '${port}' },
+    },
 }
 
+-- The most recently modified file in dir, or dir itself when it is empty or
+-- missing, as the starting point for the executable prompt.
+local function newest_in(dir)
+    local newest, newest_time = nil, -1
+    for name, kind in vim.fs.dir(dir) do
+        if kind == 'file' then
+            local stat = vim.uv.fs_stat(dir .. name)
+            if stat and stat.mtime.sec > newest_time then
+                newest, newest_time = name, stat.mtime.sec
+            end
+        end
+    end
+    return dir .. (newest or '')
+end
+
+local function pick_executable(dir)
+    return function()
+        return vim.fn.input('Path to executable: ', newest_in(vim.fn.getcwd() .. dir), 'file')
+    end
+end
+
+local codelldb_attach = {
+    name = 'Attach to process',
+    type = 'codelldb',
+    request = 'attach',
+    pid = require('dap.utils').pick_process,
+}
+
+-- Zig Configuration
 dap.configurations.zig = {
     {
         name = 'Launch Zig executable',
-        type = 'lldb',
+        type = 'codelldb',
         request = 'launch',
-        program = function()
-            -- Look for executable in zig-out/bin/ directory (standard Zig build output)
-            local cwd = vim.fn.getcwd()
-            local default_path = cwd .. '/zig-out/bin/'
-
-            -- Try to find the most recently built executable
-            local handle = io.popen('ls -t ' .. default_path .. ' 2>/dev/null | head -n 1')
-            local result = handle:read("*a")
-            handle:close()
-
-            local default_exe = default_path .. vim.trim(result)
-
-            return vim.fn.input('Path to executable: ', default_exe, 'file')
-        end,
+        program = pick_executable('/zig-out/bin/'),
         cwd = '${workspaceFolder}',
         stopOnEntry = false,
-        args = {},
-        runInTerminal = false,
     },
     {
         name = 'Launch Zig test',
-        type = 'lldb',
+        type = 'codelldb',
         request = 'launch',
         program = function()
-            -- Zig test executables are typically in zig-cache
-            return vim.fn.input('Path to test executable: ', '${workspaceFolder}/zig-cache/', 'file')
+            -- Test binaries land under .zig-cache/o/<hash>/ (Zig 0.13 and later).
+            return vim.fn.input('Path to test executable: ', vim.fn.getcwd() .. '/.zig-cache/o/', 'file')
         end,
         cwd = '${workspaceFolder}',
         stopOnEntry = false,
-        args = {},
     },
+    codelldb_attach,
+}
+
+-- Rust Configuration
+dap.configurations.rust = {
     {
-        name = 'Attach to process',
-        type = 'lldb',
-        request = 'attach',
-        pid = require('dap.utils').pick_process,
-        args = {},
+        name = 'Launch Rust executable',
+        type = 'codelldb',
+        request = 'launch',
+        program = pick_executable('/target/debug/'),
+        cwd = '${workspaceFolder}',
+        stopOnEntry = false,
+    },
+    codelldb_attach,
+}
+
+-- C# Configuration
+dap.adapters.coreclr = {
+    type = 'executable',
+    command = vim.fn.stdpath('data') .. '/mason/bin/netcoredbg',
+    args = { '--interpreter=vscode' },
+}
+
+dap.configurations.cs = {
+    {
+        name = 'Launch .NET DLL',
+        type = 'coreclr',
+        request = 'launch',
+        program = function()
+            return vim.fn.input('Path to dll: ', vim.fn.getcwd() .. '/bin/Debug/', 'file')
+        end,
+        cwd = '${workspaceFolder}',
     },
 }
 

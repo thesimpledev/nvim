@@ -1,28 +1,21 @@
 # GDScript (Godot 4)
 
-Status: **not usable right now**. Neither Godot nor `ncat` is installed. The
-wiring is complete and correct, so it should work once both are present.
+Status: configured, needs Godot. Godot is not installed on this machine. The
+Neovim side is complete and needs nothing else.
 
 This setup is unusual: the language server is Godot itself, not a separate
 binary.
 
 ## How it works
 
-Godot 4 runs an LSP server inside the editor on TCP port 6005. Neovim does not
-speak TCP to language servers directly, so the config bridges through `ncat`:
-
-```lua
-cmd = { "ncat", "localhost", "6005" }
-```
-
-`ncat` pipes Neovim's stdin and stdout to the TCP port. Root markers are
-`project.godot` and `.git`.
+Godot 4 runs an LSP server inside the editor on TCP port 6005. The config uses
+nvim-lspconfig's default command for `gdscript`, which connects to
+`127.0.0.1:6005` directly with `vim.lsp.rpc.connect`. No bridge program such
+as `ncat` is needed. Root markers are `project.godot` and `.git`.
 
 **This means Godot must be open, with your project loaded, before Neovim can
 give you any GDScript completion.** Closing the Godot editor kills the language
 server. This is expected behaviour, not a fault.
-
-`ncat` comes from the `nmap` package on Arch. It is missing here.
 
 ## The other direction: Godot opening files in Neovim
 
@@ -54,9 +47,9 @@ so entirely defaults.
 
 ## On save
 
-`.gd` files format on save via `BufWritePre`. That request goes to Godot over
-the `ncat` bridge, so with Godot closed, saving does nothing and reports
-nothing.
+`.gd` files format on save through the shared handler in `lua/format.lua`. The
+request goes to Godot, so with Godot closed there is no server attached and the
+file is saved as it is.
 
 ## Treesitter
 
@@ -79,9 +72,8 @@ unpleasant.
 ## To make it work
 
 1. Install Godot 4.
-2. Install `nmap` for `ncat`.
-3. Open the project in Godot before opening Neovim.
-4. In Godot: Editor Settings, Text Editor, External, enable Use External
+2. Open the project in Godot before opening Neovim.
+3. In Godot: Editor Settings, Text Editor, External, enable Use External
    Editor, set the exec path to `nvim`.
 
 ## Debugging

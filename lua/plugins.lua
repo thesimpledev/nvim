@@ -1,7 +1,7 @@
 vim.cmd [[
 call plug#begin('~/.config/nvim/plugged')
 
-Plug 'williamboman/mason.nvim'
+Plug 'mason-org/mason.nvim'
 Plug 'neovim/nvim-lspconfig'       " Configures LSP servers
 Plug 'j-hui/fidget.nvim'           " LSP progress notifications
 Plug 'hrsh7th/nvim-cmp'            " Completion plugin
@@ -31,7 +31,8 @@ Plug 'mattn/emmet-vim'              " HTML quick expansion
 
 Plug 'NoahTheDuke/vim-just'
 
-Plug 'williamboman/mason-lspconfig.nvim'
+Plug 'mason-org/mason-lspconfig.nvim'
+Plug 'WhoIsSethDaniel/mason-tool-installer.nvim'
 Plug('rcarriga/nvim-dap-ui')
 Plug('nvim-neotest/nvim-nio')
 Plug 'tpope/vim-fugitive'

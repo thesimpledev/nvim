@@ -1,6 +1,7 @@
 # Zig
 
-Status: editing works, debugging does not.
+Status: working. Zig 0.17.1 (pacman), zls 0.17.0 (Mason), debugging through
+codelldb (Mason).
 
 `zig` is a system package at `/usr/bin/zig`. `zls` comes from Mason.
 
@@ -16,21 +17,23 @@ Status: editing works, debugging does not.
 | `enable_inlay_hints` | true | Inline parameter and type hints |
 | `warn_style` | true | Style warnings as diagnostics |
 | `highlight_global_var_declarations` | true | |
-| `enable_build_on_save` | **false** | See below |
+| `enable_build_on_save` | true | See below |
 | `enable_semantic_tokens` | true | |
 
-`enable_build_on_save` is off. zls will not compile your project in the
-background, so you will not see errors that only the real compiler catches
-until you build yourself. That is a deliberate tradeoff against zls running
-`zig build` on every keystroke pause.
+`enable_build_on_save` is on. On its own zls only catches syntax errors. With
+this setting it runs `zig build` in the background (it uses a `check` step if
+`build.zig` defines one) and shows the compiler's errors, such as type
+mismatches, as diagnostics.
 
-Note that this is the opposite of the Go setup here, where saving runs the full
-package test suite automatically. Zig gets nothing on save beyond formatting.
+Only files the build actually compiles get these errors. A `.zig` file that
+nothing imports from `build.zig`'s root modules still only gets syntax errors.
+A folder with no `build.zig` gets syntax errors only.
 
 ## On save
 
-`.zig` files are formatted by zls on `BufWritePre`, synchronously. That is
-`zig fmt` behaviour, which is not configurable by design.
+`.zig` files are formatted by zls through the shared handler in
+`lua/format.lua`, synchronously. That is `zig fmt` behaviour, which is not
+configurable by design.
 
 ## Building
 
@@ -46,47 +49,16 @@ C and C++ have `lua/cppbuild.lua` and the `<Space>t*` keys. Go has automatic
 tests on save. Zig has neither. If Zig becomes a main language here, that gap
 is the thing to fill.
 
-## Debugging is broken
+## Debugging
 
-`lua/dap_setup.lua` defines an `lldb` adapter:
+`lua/dap_setup.lua` uses the `codelldb` adapter from Mason, shared with Rust.
+Build first (`zig build`), then `<F5>` and pick one of:
 
-```lua
-dap.adapters.lldb = {
-    type = 'executable',
-    command = 'lldb-vscode',
-    name = 'lldb'
-}
-```
-
-**`lldb-vscode` is not installed on this machine, and neither is `lldb-dap`.**
-Pressing `<F5>` in a Zig file will fail.
-
-Three configurations are defined and none of them can run:
-
-- Launch Zig executable, which looks for the newest binary in `zig-out/bin/`
-- Launch Zig test, which prompts for a path under `zig-cache/`
+- Launch Zig executable: prompts with the newest file in `zig-out/bin/`
+- Launch Zig test: prompts with `.zig-cache/o/`. `zig test` builds its binary
+  under a hashed folder there; `zig test src/main.zig --test-no-exec
+  -femit-bin=zig-out/test` puts it somewhere predictable instead.
 - Attach to process
-
-### How to fix it
-
-Two options:
-
-1. Install LLDB. On Arch that is the `lldb` package, which provides
-   `lldb-dap`. Then change `command = 'lldb-vscode'` to `command = 'lldb-dap'`,
-   since the binary was renamed in newer LLDB releases.
-
-2. Use gdb instead, which is already installed at 17.2 and already working for
-   C and C++. gdb speaks DAP natively and handles Zig binaries. This needs no
-   installs at all:
-
-   ```lua
-   dap.configurations.zig = dap.configurations.c
-   ```
-
-   The `gdb` adapter is already defined in `lua/dap_setup.lua` for C and C++.
-   Option 2 is the smaller change and the one to reach for first.
-
-Neither has been done, because Zig is not currently in use here.
 
 ## Treesitter
 
@@ -98,6 +70,5 @@ Parser: `zig`, installed. Function motions work.
 - zls version and zig version need to match reasonably closely. zls tracks the
   Zig release cycle and a mismatch produces confusing parse errors rather than
   a clear complaint. If diagnostics look nonsensical after a `zig` upgrade,
-  update zls through `:Mason`.
-- `enable_build_on_save = false` means the language server is not a substitute
-  for building. Compile before trusting that it works.
+  install the matching zls, for example `:MasonInstall --force zls@0.17.0`.
+  Mason does not upgrade an installed package on its own.

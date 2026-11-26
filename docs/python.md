@@ -1,10 +1,9 @@
 # Python
 
-Status: **not usable**. The configuration is complete, the language server is
-not installed.
+Status: editing works, debugging is not set up.
 
-`python3` is present at `/usr/bin/python3`. `pylsp` is not, and Neovim cannot
-resolve it either.
+`python3` is at `/usr/bin/python3`. `pylsp` comes from Mason
+(`python-lsp-server`, installed with its `all` extras).
 
 ## What is configured
 
@@ -20,31 +19,23 @@ resolve it either.
 No `root_dir` or `root_markers`, so root detection uses nvim-lspconfig's
 defaults for `pylsp`.
 
-`.py` files are set to format on save via `BufWritePre`.
+`.py` files format on save through the shared handler in `lua/format.lua`.
 
-## Why it does not work
+## mypy
 
-`pylsp` is not in the `ensure_installed` list in `lua/mason-setup.lua`, and it
-is not installed by hand either. `vim.lsp.enable('pylsp')` is called, but with
-no binary to launch there is no server.
+The `all` extras cover `pycodestyle`, `pyflakes`, `autopep8` and `yapf`.
+`pylsp-mypy` is a separate plugin that Mason does not install, so it was added
+by hand into pylsp's own environment:
 
-Neovim 0.12 does not complain loudly about this. It logs to
-`~/.local/state/nvim/lsp.log` and otherwise stays quiet, so Python files simply
-open with no completion and no diagnostics.
+```
+~/.local/share/nvim/mason/packages/python-lsp-server/venv/bin/python -m pip install pylsp-mypy
+```
 
-## To make it work
+(`:PylspInstall pylsp-mypy` inside Neovim does the same.)
 
-Add `pylsp` to `ensure_installed` in `lua/mason-setup.lua`, or install it once
-through `:Mason`.
-
-Two of the enabled plugins are separate pip packages that Mason's base `pylsp`
-install does not include:
-
-- `pylsp-mypy` for the `pylsp_mypy` setting
-- `python-lsp-server[all]` covers `pycodestyle` and `pyflakes`
-
-Without those the settings are silently ignored rather than erroring, so a
-partial install looks like it worked.
+**A Mason reinstall or update of `python-lsp-server` rebuilds that environment
+and drops the plugin.** Type errors stop appearing with no other sign. Run the
+command above again after any pylsp update.
 
 An alternative worth considering is `basedpyright` or `pyright`, which is
 faster and does type checking without the plugin stack. That would mean
@@ -74,6 +65,6 @@ language server.
 
 ## Summary
 
-Editing Python here gives you treesitter highlighting and motions, and nothing
-else. No completion, no diagnostics, no formatting despite the save hook, no
+Editing Python here gives you completion, mypy, pyflakes and pycodestyle
+diagnostics, formatting on save, and treesitter highlighting and motions. No
 debugging.

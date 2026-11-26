@@ -9,17 +9,20 @@ whatever is unusual enough to forget in six months.
 | Go | [go.md](go.md) | Working |
 | C | [c.md](c.md) | Working |
 | C++ | [cpp.md](cpp.md) | Working |
-| Zig | [zig.md](zig.md) | Editing works, debugging does not |
+| Zig | [zig.md](zig.md) | Working |
+| Rust | [rust.md](rust.md) | Working |
+| Bend 2 | [bend.md](bend.md) | Working: formatting and compiler errors only |
+| OCaml | [ocaml.md](ocaml.md) | Working |
 | Lua | [lua.md](lua.md) | Working |
-| TypeScript / JavaScript | [typescript.md](typescript.md) | Editing works, debugging does not |
+| TypeScript / JavaScript | [typescript.md](typescript.md) | Working |
 | HTML / CSS | [html-css.md](html-css.md) | Working |
-| Python | [python.md](python.md) | Not usable, server not installed |
-| Elixir | [elixir.md](elixir.md) | Not usable, language not installed |
-| C# | [csharp.md](csharp.md) | Not usable, nothing installed |
-| GDScript | [gdscript.md](gdscript.md) | Not usable, Godot and ncat missing |
+| Python | [python.md](python.md) | Editing works, debugging not set up |
+| Elixir | [elixir.md](elixir.md) | Working |
+| C# | [csharp.md](csharp.md) | Working |
+| GDScript | [gdscript.md](gdscript.md) | Configured, needs Godot |
 
-Status was checked on 2026-07-25 by asking Neovim itself which binaries it can
-resolve, not by reading the config. A language server being configured in
+Status was checked on 2026-11-26 by opening a throwaway project per language in
+headless Neovim and checking which server attached, not by reading the config. A language server being configured in
 `lua/lsp.lua` does not mean it is installed.
 
 ## Things that apply to every language
@@ -42,15 +45,33 @@ To check what Neovim can actually see:
 :lua print(vim.fn.exepath('gopls'))
 ```
 
-`:Mason` opens the installer UI. `lua/mason-setup.lua` lists what gets
-installed automatically.
+`:Mason` opens the installer UI. `lua/mason-setup.lua` holds the one list of
+everything Mason provides (servers, formatters, debug adapters), installed on
+startup by `mason-tool-installer`. Compilers and runtimes (Go, Rust, Zig,
+.NET, OCaml, Node, Bend) are system installs, not Mason.
+
+`mason-lspconfig` has `automatic_enable = false`. A server only starts when
+`lua/lsp.lua` enables it, so installing something through `:Mason` never starts
+it with settings this config did not choose.
+
+### Adding a language
+
+1. A `vim.lsp.config` block and `vim.lsp.enable` in `lua/lsp.lua`. Use
+   `root_markers`, never `root_dir = vim.fs.root(0, ...)`, which is fixed to
+   whatever buffer was open when Neovim started.
+2. The Mason package name in `lua/mason-setup.lua`.
+3. The parser name in the `languages` list in `lua/additional.lua`.
+4. Optionally an adapter and configurations in `lua/dap_setup.lua`.
+
+Format on save needs nothing extra.
 
 ### Format on save
 
-Every language sets its own `BufWritePre` autocmd in `lua/lsp.lua` that calls
-`vim.lsp.buf.format({ async = false })`. It is synchronous on purpose, so the
-file on disk is always the formatted version. If a save feels slow, the
-language server is the reason.
+One `BufWritePre` handler in `lua/format.lua` covers every language. It
+formats synchronously, so the file on disk is always the formatted version, but
+only when a server attached to the buffer can format. A buffer with no such
+server is saved as it is, with no error. If a save feels slow, the language
+server is the reason.
 
 Go additionally runs an organize-imports code action. It is the only language
 that does.

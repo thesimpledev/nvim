@@ -44,8 +44,9 @@ ts.setup({
 
 local languages = {
     "c", "cpp", "cmake",
-    "go", "lua", "python", "javascript", "typescript",
-    "html", "css", "zig", "elixir", "heex", "ocaml",
+    "go", "lua", "python", "javascript", "typescript", "tsx",
+    "html", "css", "zig", "elixir", "heex", "ocaml", "ocaml_interface",
+    "rust", "c_sharp",
     "gdscript", "godot_resource", "gdshader",
 }
 
