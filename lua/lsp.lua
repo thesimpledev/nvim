@@ -12,6 +12,7 @@ vim.lsp.config('gopls', {
             analyses = { unusedparams = true },
             experimentalPostfixCompletions = true,
             buildFlags = { gotest.tags_flag() },
+            hoverKind = "NoDocumentation",
         },
     },
 })

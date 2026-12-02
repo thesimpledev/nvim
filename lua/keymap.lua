@@ -111,6 +111,8 @@ end, { noremap = true, silent = true, desc = "Close floating windows" })
 
 vim.api.nvim_create_autocmd("CursorHold", {
 	callback = function()
+		local open_float = vim.b.lsp_floating_preview
+		if open_float and vim.api.nvim_win_is_valid(open_float) then return end
 		vim.diagnostic.open_float(nil, { focusable = false })
 	end,
 })
