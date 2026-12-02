@@ -11,7 +11,29 @@ vim.keymap.set('n', '<Leader>p', '"+p', { noremap = true, silent = true }) --Pas
 vim.keymap.set('n', '<Leader>y', '"+y', { noremap = true, silent = true }) -- copy to system clipboard normal mode
 vim.keymap.set('v', '<Leader>y', '"+y', { noremap = true, silent = true }) -- copy to system clipboard visual mode
 vim.keymap.set('n', '<Leader>Y', 'gg"+yG', { noremap = true, silent = true }) --Copy entire file to system clipboard
-vim.keymap.set('n', '<Leader>b', '<C-^>', { noremap = true, silent = true })
+local function is_file_buf(buf)
+    return vim.api.nvim_buf_is_valid(buf)
+        and vim.bo[buf].buflisted
+        and vim.bo[buf].buftype == ''
+        and vim.bo[buf].filetype ~= 'netrw'
+        and vim.api.nvim_buf_get_name(buf) ~= ''
+        and vim.fn.isdirectory(vim.api.nvim_buf_get_name(buf)) == 0
+end
+
+vim.api.nvim_create_autocmd({ 'BufEnter', 'WinEnter' }, {
+    callback = function(ev)
+        if not is_file_buf(ev.buf) or ev.buf == vim.w.cur_file then return end
+        vim.w.last_file, vim.w.cur_file = vim.w.cur_file, ev.buf
+    end,
+})
+
+vim.keymap.set('n', '<Leader>b', function()
+    local cur = vim.api.nvim_get_current_buf()
+    local target = cur == vim.w.cur_file and vim.w.last_file or vim.w.cur_file
+    if target and is_file_buf(target) then
+        vim.api.nvim_set_current_buf(target)
+    end
+end, { noremap = true, silent = true, desc = "Switch to previous file" })
 vim.keymap.set('n', '<Leader>f', vim.lsp.buf.definition, { noremap = true, silent = true })
 vim.keymap.set('n', '<Leader>r', vim.lsp.buf.references, { noremap = true, silent = true })
 vim.keymap.set('n', '<Leader>R', vim.lsp.buf.rename, { noremap = true, silent = true })

@@ -28,8 +28,6 @@ vim.g.loaded_perl_provider = 0
 -- Disable Ruby provider
 vim.g.loaded_ruby_provider = 0
 
-vim.g.netrw_altfile = 1
-
 
 -- Treesitter configuration.
 --
