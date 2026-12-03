@@ -45,12 +45,11 @@ parser noted in [typescript.md](typescript.md).
 
 ## Colour previews
 
-`norcalli/nvim-colorizer.lua`, set up in `lua/setup.lua` with defaults. Hex
-codes, `rgb()` and named colours are shown in their actual colour inline. Most
-useful in CSS.
+`catgoose/nvim-colorizer.lua`, set up in `lua/setup.lua`. Hex codes, `rgb()`
+and named colours are shown in their actual colour inline.
 
-It runs on all filetypes with default settings, so you will see colour previews
-in other languages too wherever something looks like a colour code.
+It is limited to CSS files (`filetypes = { 'css' }`), so other languages,
+including HTML, show no colour previews.
 
 ## Treesitter
 

@@ -154,6 +154,6 @@ binary under `build/` and attaches gdb.
 | Plugin | Function |
 |--------|----------|
 | fidget.nvim | Shows LSP progress in bottom-right corner |
-| colorizer | Inline color previews for hex/rgb values |
+| colorizer | Inline color previews for hex/rgb values (CSS only) |
 | autopairs | Auto-closes brackets, quotes, etc. |
 | autotag | Auto-closes HTML/XML tags |
