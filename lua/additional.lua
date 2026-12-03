@@ -8,6 +8,12 @@ vim.cmd([[
 ]])
 
 
+-- Spellcheck everywhere, limited to the regions treesitter or syntax mark as
+-- spellable (mostly comments). noplainbuffer skips buffers with no highlighting.
+vim.opt.spell = true
+vim.opt.spelllang = 'en_us'
+vim.opt.spelloptions = 'noplainbuffer'
+
 -- Create or get the 'spellcheck' augroup
 local spellcheck_group = vim.api.nvim_create_augroup('spellcheck', { clear = true })
 
@@ -18,6 +24,7 @@ vim.api.nvim_create_autocmd('FileType', {
   callback = function()
     vim.opt_local.spell = true
     vim.opt_local.spelllang = 'en_us'
+    vim.opt_local.spelloptions = ''
   end,
 })
 
