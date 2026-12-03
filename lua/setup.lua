@@ -36,7 +36,7 @@ require('flash').setup({
     },
 })
 
-require('colorizer').setup()
+require('colorizer').setup({ filetypes = { 'css' } })
 
 require('Comment').setup()
 
