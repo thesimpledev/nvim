@@ -11,7 +11,7 @@ cmp.setup {
 mapping = cmp.mapping.preset.insert({
 ['<Tab>'] = cmp.mapping(function(fallback)
     if cmp.visible() then
-        cmp.confirm({ select = true, behavior = cmp.ConfirmBehavior.Replace })
+        cmp.confirm({ select = true, behavior = cmp.ConfirmBehavior.Insert })
     elseif vim.fn['vsnip#jumpable'](1) == 1 then
         vim.fn.feedkeys(vim.api.nvim_replace_termcodes('<Plug>(vsnip-jump-next)', true, true, true), '')
     else
