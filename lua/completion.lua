@@ -34,4 +34,28 @@ end, { 'i', 's' }),
 }
 
 -- Integrate autopairs with cmp
-cmp.event:on('confirm_done', cmp_autopairs.on_confirm_done())
+local autopairs_on_confirm_done = cmp_autopairs.on_confirm_done()
+local callable_kinds = {
+    [cmp.lsp.CompletionItemKind.Function] = true,
+    [cmp.lsp.CompletionItemKind.Method] = true,
+}
+
+-- Wrap the word after the cursor as the call's argument: J|opts -> Join(opts).
+-- Some servers (gopls) already insert "Join(|)", so an empty "()" is absorbed.
+cmp.event:on('confirm_done', function(evt)
+    if callable_kinds[evt.entry:get_kind()] then
+        local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+        local line = vim.api.nvim_get_current_line()
+        local start, skip = col, 0
+        if line:sub(col, col + 1) == '()' then
+            start, skip = col - 1, 1
+        end
+        local word = line:sub(col + 1 + skip):match('^[%w_%.]+')
+        if word then
+            vim.api.nvim_buf_set_text(0, row - 1, start, row - 1, col + skip + #word, { '(' .. word .. ')' })
+            vim.api.nvim_win_set_cursor(0, { row, start + #word + 2 })
+            return
+        end
+    end
+    autopairs_on_confirm_done(evt)
+end)
