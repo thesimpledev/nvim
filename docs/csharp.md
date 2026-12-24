@@ -44,6 +44,25 @@ Build first (`dotnet build`), then `<F5>` and pick "Launch .NET DLL", which
 prompts with `bin/Debug/`. The DLL is at
 `bin/Debug/net10.0/<ProjectName>.dll`.
 
+## Unity
+
+Unity runs C# on Mono, which `netcoredbg` cannot debug. "Attach to Unity Editor"
+in `lua/dap_setup.lua` uses [unity-dap](https://github.com/walcht/unity-dap)
+(MIT) instead. Mason does not have it: download the `win-x64` zip from its
+releases page and extract it into `%LOCALAPPDATA%\nvim-data\unity-dap`. Version
+0.1.0 is installed here.
+
+1. In Unity, switch to Debug mode with the bug icon at the bottom right.
+2. Set a breakpoint (`<F9>`), press `<F5>` and pick "Attach to Unity Editor".
+3. Enter Play mode.
+
+The port is read from the Editor log. If several Editors are open, it belongs to
+the one started last. IL2CPP builds cannot be debugged.
+
+Completion and go to definition need the `.sln` and `.csproj` files Unity
+generates. The Unity package `com.walcht.ide.neovim` creates them and opens
+scripts in Neovim.
+
 ## Treesitter
 
 Parser: `c_sharp`, installed. Highlighting, folding and function and class

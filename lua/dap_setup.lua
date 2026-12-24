@@ -55,6 +55,36 @@ dap.configurations.cs = {
     },
 }
 
+-- Unity Editor (Mono), which netcoredbg cannot debug. The adapter is
+-- github.com/walcht/unity-dap, unpacked by hand into stdpath('data')/unity-dap.
+dap.adapters.unity = {
+    type = 'executable',
+    command = vim.fn.stdpath('data') .. '/unity-dap/unity-debug-adapter.exe',
+    args = { '--log-level=none' },
+}
+
+-- The Editor picks a new debugger port on every start and writes it to its log.
+local function unity_editor_port()
+    local log = (vim.env.LOCALAPPDATA or '') .. '/Unity/Editor/Editor.log'
+    if vim.fn.filereadable(log) == 1 then
+        for line in io.lines(log) do
+            local port = line:match('^Using monoOptions.*address=127%.0%.0%.1:(%d+)')
+            if port then
+                return tonumber(port)
+            end
+        end
+    end
+    return tonumber(vim.fn.input('Unity debugger port: '))
+end
+
+table.insert(dap.configurations.cs, {
+    name = 'Attach to Unity Editor',
+    type = 'unity',
+    request = 'attach',
+    address = '127.0.0.1',
+    port = unity_editor_port,
+})
+
 vim.keymap.set('n', '<F5>', dap.continue, { desc = 'Debug Continue' })
 vim.keymap.set('n', '<leader>dc', dap.continue,  { desc = 'Debug Continue' })
 vim.keymap.set('n', '<leader>do', dap.step_over, { desc = 'Debug Step Over' })

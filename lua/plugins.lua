@@ -20,7 +20,6 @@ Plug 'abecodes/tabout.nvim'        " Tab out of brackets, quotes, etc.
 Plug 'echasnovski/mini.surround'   " Add/delete/replace surroundings
 Plug 'folke/flash.nvim'            " Jump navigation with labels
 Plug 'numToStr/Comment.nvim'       " Smart code commenting
-Plug 'wakatime/vim-wakatime'
 Plug 'tanvirtin/monokai.nvim'
 Plug 'windwp/nvim-ts-autotag'
 Plug 'mfussenegger/nvim-dap'                 
