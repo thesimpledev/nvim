@@ -1,6 +1,6 @@
 # C#
 
-Status: working. .NET SDK 10 (pacman `dotnet-sdk`), Roslyn language server
+Status: working. .NET SDK 10 (winget `Microsoft.DotNet.SDK.10`), Roslyn language server
 (Mason `roslyn-language-server`), netcoredbg for debugging (Mason).
 
 ## Language server
@@ -38,6 +38,8 @@ dotnet test
 ## Debugging
 
 `lua/dap_setup.lua` defines a `coreclr` adapter running Mason's `netcoredbg`.
+On Windows it runs `netcoredbg.exe` directly, because the entry in `mason\bin`
+is a `.cmd` wrapper.
 Build first (`dotnet build`), then `<F5>` and pick "Launch .NET DLL", which
 prompts with `bin/Debug/`. The DLL is at
 `bin/Debug/net10.0/<ProjectName>.dll`.
@@ -49,7 +51,7 @@ motions work.
 
 ## Gotchas
 
-- Roslyn needs the .NET SDK on PATH (`dotnet`). It is a system package, so it
-  is always there.
+- Roslyn needs the .NET SDK on PATH (`dotnet`). Install it with
+  winget.
 - A folder with no `.sln` or `.csproj` gets no project context, so most
   diagnostics will be missing. Create the project first.

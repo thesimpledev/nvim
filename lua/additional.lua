@@ -49,13 +49,12 @@ ts.setup({
     install_dir = vim.fn.stdpath('data') .. '/site',
 })
 
-local languages = {
-    "c", "cpp", "cmake",
-    "go", "lua", "python", "javascript", "typescript", "tsx",
-    "html", "css", "zig", "elixir", "heex", "ocaml", "ocaml_interface",
-    "rust", "c_sharp",
-    "gdscript", "godot_resource", "gdshader",
-}
+-- The tree-sitter CLI looks for Visual Studio's compiler on Windows. Use gcc.
+if vim.fn.has('win32') == 1 and not vim.env.CC then
+    vim.env.CC = 'gcc'
+end
+
+local languages = { "go", "lua", "c_sharp" }
 
 -- install() re-downloads whatever it is given, so only ask for what is
 -- actually missing. On a warm config this is a no-op.

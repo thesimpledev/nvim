@@ -64,7 +64,7 @@ print based.
 ## Editing this config
 
 `$VIMRUNTIME` in the library path means you get completion for `vim.api`,
-`vim.fn`, `vim.lsp` and the rest while editing files under `~/.config/nvim`.
+`vim.fn`, `vim.lsp` and the rest while editing files under `%LOCALAPPDATA%\nvim`.
 
 The `vim` global is whitelisted in `diagnostics.globals`, so it will not be
 flagged as undefined.
@@ -94,6 +94,6 @@ Function motions work. `]f` and `[f` jump between functions, which is useful in
   Neovim's PATH even when the hardcoded absolute path is stale, which makes the
   failure look stranger than it is.
 - `require` paths in this config are relative to `lua/`, so
-  `require('cppbuild')` loads `lua/cppbuild.lua`. Load order is set explicitly
+  `require('gotest')` loads `lua/gotest.lua`. Load order is set explicitly
   in `init.lua` and it matters: `require('plugins')` must come first because
   `plug#end()` is what puts the plugins on the runtimepath.

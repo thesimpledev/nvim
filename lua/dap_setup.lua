@@ -32,103 +32,14 @@ dap.configurations.go = {
 },
 }
 
-dap.adapters['pwa-node'] = {
-  type = 'server',
-  host = '127.0.0.1',
-  port = '${port}',
-  executable = {
-    command = 'node',
-    args = { vim.fn.stdpath('data') .. '/mason/packages/js-debug-adapter/js-debug/src/dapDebugServer.js', '${port}' },
-  },
-}
-
-dap.configurations.javascript = {
-  { type = 'pwa-node', request = 'launch', name = 'Launch file', program = '${file}', cwd = '${workspaceFolder}' },
-}
-
-dap.configurations.typescript = {
-  { type = 'pwa-node', request = 'launch', name = 'Launch TS (built)', program = '${file}', cwd = '${workspaceFolder}', outFiles = { '${workspaceFolder}/dist/**/*.js' } },
-}
-
--- codelldb (from Mason) debugs Rust and Zig.
-dap.adapters.codelldb = {
-    type = 'server',
-    port = '${port}',
-    executable = {
-        command = vim.fn.stdpath('data') .. '/mason/bin/codelldb',
-        args = { '--port', '${port}' },
-    },
-}
-
--- The most recently modified file in dir, or dir itself when it is empty or
--- missing, as the starting point for the executable prompt.
-local function newest_in(dir)
-    local newest, newest_time = nil, -1
-    for name, kind in vim.fs.dir(dir) do
-        if kind == 'file' then
-            local stat = vim.uv.fs_stat(dir .. name)
-            if stat and stat.mtime.sec > newest_time then
-                newest, newest_time = name, stat.mtime.sec
-            end
-        end
-    end
-    return dir .. (newest or '')
-end
-
-local function pick_executable(dir)
-    return function()
-        return vim.fn.input('Path to executable: ', newest_in(vim.fn.getcwd() .. dir), 'file')
-    end
-end
-
-local codelldb_attach = {
-    name = 'Attach to process',
-    type = 'codelldb',
-    request = 'attach',
-    pid = require('dap.utils').pick_process,
-}
-
--- Zig Configuration
-dap.configurations.zig = {
-    {
-        name = 'Launch Zig executable',
-        type = 'codelldb',
-        request = 'launch',
-        program = pick_executable('/zig-out/bin/'),
-        cwd = '${workspaceFolder}',
-        stopOnEntry = false,
-    },
-    {
-        name = 'Launch Zig test',
-        type = 'codelldb',
-        request = 'launch',
-        program = function()
-            -- Test binaries land under .zig-cache/o/<hash>/ (Zig 0.13 and later).
-            return vim.fn.input('Path to test executable: ', vim.fn.getcwd() .. '/.zig-cache/o/', 'file')
-        end,
-        cwd = '${workspaceFolder}',
-        stopOnEntry = false,
-    },
-    codelldb_attach,
-}
-
--- Rust Configuration
-dap.configurations.rust = {
-    {
-        name = 'Launch Rust executable',
-        type = 'codelldb',
-        request = 'launch',
-        program = pick_executable('/target/debug/'),
-        cwd = '${workspaceFolder}',
-        stopOnEntry = false,
-    },
-    codelldb_attach,
-}
-
 -- C# Configuration
+-- Mason's bin entry on Windows is a .cmd wrapper, so run the real executable.
+local netcoredbg = vim.fn.has('win32') == 1 and '/mason/packages/netcoredbg/netcoredbg/netcoredbg.exe'
+    or '/mason/bin/netcoredbg'
+
 dap.adapters.coreclr = {
     type = 'executable',
-    command = vim.fn.stdpath('data') .. '/mason/bin/netcoredbg',
+    command = vim.fn.stdpath('data') .. netcoredbg,
     args = { '--interpreter=vscode' },
 }
 
@@ -143,42 +54,6 @@ dap.configurations.cs = {
         cwd = '${workspaceFolder}',
     },
 }
-
--- C/C++ Configuration
--- gdb 14 and later speaks DAP itself, so there is no separate adapter binary
--- to install (no lldb-dap, no codelldb).
-dap.adapters.gdb = {
-    type = 'executable',
-    command = 'gdb',
-    args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
-}
-
--- Debug builds only. An optimised binary has its variables folded away and its
--- line table reordered, so stepping through one is misleading rather than
--- broken. <leader>tc defaults to Debug.
-local function pick_cpp_binary()
-    return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/build/', 'file')
-end
-
-dap.configurations.cpp = {
-    {
-        name = 'Launch',
-        type = 'gdb',
-        request = 'launch',
-        program = pick_cpp_binary,
-        cwd = '${workspaceFolder}',
-        stopAtBeginningOfMainSubprogram = false,
-    },
-    {
-        name = 'Attach to process',
-        type = 'gdb',
-        request = 'attach',
-        processId = require('dap.utils').pick_process,
-        cwd = '${workspaceFolder}',
-    },
-}
-
-dap.configurations.c = dap.configurations.cpp
 
 vim.keymap.set('n', '<F5>', dap.continue, { desc = 'Debug Continue' })
 vim.keymap.set('n', '<leader>dc', dap.continue,  { desc = 'Debug Continue' })

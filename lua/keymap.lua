@@ -82,13 +82,6 @@ local function on_filetype(filetypes, set_maps)
     end
 end
 
--- C/C++ CMake build cycle (see lua/cppbuild.lua)
-on_filetype({ "c", "cpp" }, function(buf)
-    vim.keymap.set('n', '<Leader>tc', ':CppConfigure<CR>', { noremap = true, silent = true, buffer = buf, desc = "C++ configure (cmake)" })
-    vim.keymap.set('n', '<Leader>tb', ':CppBuild<CR>', { noremap = true, silent = true, buffer = buf, desc = "C++ build" })
-    vim.keymap.set('n', '<Leader>tt', ':CppTest<CR>', { noremap = true, silent = true, buffer = buf, desc = "C++ test (ctest)" })
-end)
-
 on_filetype({ "go" }, function(buf)
     vim.keymap.set('n', '<Leader>tt', function() require('gotest').run_tests_for_file() end, { noremap = true, silent = true, buffer = buf, desc = "Go test package" })
     vim.keymap.set('n', '<Leader>tf', function() require('gotest').run_test_under_cursor() end, { noremap = true, silent = true, buffer = buf, desc = "Go test under cursor" })

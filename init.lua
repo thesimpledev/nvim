@@ -1,10 +1,5 @@
 vim.g.mapleader = " "
 
--- Godot editor integration pipe
-local godot_pipe = "/tmp/godot.pipe"
-vim.fn.delete(godot_pipe)
-vim.fn.serverstart(godot_pipe)
-
 -- Set relative line numbers
 vim.opt.relativenumber = true
 
@@ -50,10 +45,8 @@ require('plugins')
 require('mason-setup')
 require('lsp')
 require('format')
-require('bend')
 require('completion')
 require('setup')
-require('cppbuild')
 require('additional')
 require('keymap')
 require('dap_setup')

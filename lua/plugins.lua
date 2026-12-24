@@ -1,5 +1,5 @@
 vim.cmd [[
-call plug#begin('~/.config/nvim/plugged')
+call plug#begin(stdpath('data') . '/plugged')
 
 Plug 'mason-org/mason.nvim'
 Plug 'neovim/nvim-lspconfig'       " Configures LSP servers
@@ -24,10 +24,8 @@ Plug 'wakatime/vim-wakatime'
 Plug 'tanvirtin/monokai.nvim'
 Plug 'windwp/nvim-ts-autotag'
 Plug 'mfussenegger/nvim-dap'                 
-Plug 'mfussenegger/nvim-dap-python'
 
 Plug 'catgoose/nvim-colorizer.lua'  " Color visualization in CSS
-Plug 'mattn/emmet-vim'              " HTML quick expansion
 
 Plug 'NoahTheDuke/vim-just'
 
@@ -37,7 +35,6 @@ Plug('rcarriga/nvim-dap-ui')
 Plug('nvim-neotest/nvim-nio')
 Plug 'tpope/vim-fugitive'
 Plug 'coder/claudecode.nvim'
-Plug 'Mathijs-Bakker/godotdev.nvim' " Godot 4 development tools
 call plug#end()
 ]]
 

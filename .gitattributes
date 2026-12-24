@@ -1,0 +1,3 @@
+# Keep LF in the working tree on every system, whatever core.autocrlf says.
+* text=auto eol=lf
+*.spl binary

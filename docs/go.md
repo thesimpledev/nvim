@@ -3,7 +3,7 @@
 Status: working. This is the most developed language setup here, which makes
 sense since it is the day job.
 
-Go 1.26.5 at `/usr/local/go/bin/go`.
+Go 1.26.5 at `C:\Program Files\Go\bin\go.exe`.
 
 ## Language server
 
@@ -96,7 +96,7 @@ inside a `Test...` function it prompts for the name.
 
 ## Debugging
 
-Adapter is `dlv` (Delve) at `~/go/bin/dlv`, in DAP server mode.
+Adapter is `dlv` (Delve) at `~\go\bin\dlv.exe`, in DAP server mode.
 
 Configurations available from `<F5>`:
 

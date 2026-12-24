@@ -83,8 +83,6 @@ require('fidget').setup({
 
 require('claudecode').setup()
 
-require('godotdev').setup({})
-
 require('nvim-treesitter-textobjects').setup({
     select = {
         lookahead = true,

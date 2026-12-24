@@ -86,20 +86,6 @@
 
 Tests also run automatically on every save. Keys are active only in Go buffers.
 
-## C/C++ (CMake)
-Keys are active only in C/C++ buffers.
-
-| Key | Command | Action |
-|-----|---------|--------|
-| `<Space>tc` | `:CppConfigure` | Configure the build directory (cmake, Ninja, prompts for build type) |
-| `<Space>tb` | `:CppBuild` | Build; compiler errors go to the quickfix list |
-| `<Space>tt` | `:CppTest` | Run ctest |
-| | `:CInit` | Copy the C templates (`.clang-format`, `.clang-tidy`, `.clangd`, `CMakeLists.txt`, `justfile`, `src/main.c`) into the current directory and configure |
-| | `:CppInit` | Copy the C++ templates (`.clang-format`, `.clang-tidy`, `.clangd`, `CMakeLists.txt`) into the current directory and configure |
-
-Debugging C++ uses the same DAP keys as everything else. `<F5>` prompts for the
-binary under `build/` and attaches gdb.
-
 ## Completion (CMP)
 | Key | Action |
 |-----|--------|

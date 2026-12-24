@@ -7,21 +7,10 @@ whatever is unusual enough to forget in six months.
 | Language | File | Status on this machine |
 |----------|------|------------------------|
 | Go | [go.md](go.md) | Working |
-| C | [c.md](c.md) | Working |
-| C++ | [cpp.md](cpp.md) | Working |
-| Zig | [zig.md](zig.md) | Working |
-| Rust | [rust.md](rust.md) | Working |
-| Bend 2 | [bend.md](bend.md) | Working: formatting, compiler errors, highlighting |
-| OCaml | [ocaml.md](ocaml.md) | Working |
 | Lua | [lua.md](lua.md) | Working |
-| TypeScript / JavaScript | [typescript.md](typescript.md) | Working |
-| HTML / CSS | [html-css.md](html-css.md) | Working |
-| Python | [python.md](python.md) | Editing works, debugging not set up |
-| Elixir | [elixir.md](elixir.md) | Working |
 | C# | [csharp.md](csharp.md) | Working |
-| GDScript | [gdscript.md](gdscript.md) | Configured, needs Godot |
 
-Status was checked on 2026-11-26 by opening a throwaway project per language in
+Status was checked on 2026-12-24 by opening a throwaway project per language in
 headless Neovim and checking which server attached, not by reading the config. A language server being configured in
 `lua/lsp.lua` does not mean it is installed.
 
@@ -34,9 +23,9 @@ plugins capture it at load time.
 
 ### Language servers come from Mason, and are invisible to your shell
 
-Mason installs servers into `~/.local/share/nvim/mason/bin/`, which is **not**
+Mason installs servers into `%LOCALAPPDATA%\nvim-data\mason\bin`, which is **not**
 on the system PATH. Neovim prepends it at startup, so `gopls` resolves inside
-Neovim and reports "command not found" in fish. That is expected, not a broken
+Neovim and reports "not recognized" in PowerShell. That is expected, not a broken
 install.
 
 To check what Neovim can actually see:
@@ -47,8 +36,8 @@ To check what Neovim can actually see:
 
 `:Mason` opens the installer UI. `lua/mason-setup.lua` holds the one list of
 everything Mason provides (servers, formatters, debug adapters), installed on
-startup by `mason-tool-installer`. Compilers and runtimes (Go, Rust, Zig,
-.NET, OCaml, Node, Bend) are system installs, not Mason.
+startup by `mason-tool-installer`. Compilers and runtimes (Go, .NET)
+are system installs, not Mason.
 
 `mason-lspconfig` has `automatic_enable = false`. A server only starts when
 `lua/lsp.lua` enables it, so installing something through `:Mason` never starts
@@ -79,7 +68,7 @@ that does.
 ### Treesitter
 
 Parsers are built by the `tree-sitter` CLI and live in
-`~/.local/share/nvim/site/parser/`. The language list is in
+`%LOCALAPPDATA%\nvim-data\site\parser`. The language list is in
 `lua/additional.lua`.
 
 This config uses the **`main` branch** of nvim-treesitter, which behaves
@@ -88,8 +77,8 @@ differently from the `master` branch that most guides online still describe:
 - `setup()` takes `install_dir` only. There is no `ensure_installed`.
 - Parsers are installed with `install()`, or `:TSInstall <lang>`.
 - Highlighting is opt-in. `lua/additional.lua` turns it on per buffer.
-- The `tree-sitter` CLI is required to build parsers. It is at
-  `~/.local/bin/tree-sitter`.
+- The `tree-sitter` CLI is required to build parsers. It is
+  installed with winget. On Windows it compiles with `gcc`.
 
 To add a language, put it in the `languages` list in `lua/additional.lua` and
 restart, or run `:TSInstall <lang>` for a one-off. `:TSLog` shows what happened
